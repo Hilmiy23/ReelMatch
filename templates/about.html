@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head page-head--about">
+  <div class="shell about-intro">
+    <h1>Rekomendasi dihitung dari isi film.</h1>
+    <p class="page-head__lead">ReelMatch memakai content-based filtering. Setiap film diubah menjadi beberapa vektor TF-IDF, lalu kemiripannya dihitung dengan cosine similarity. Sistem tidak memakai collaborative filtering dan tidak mengumpulkan data pengguna.</p>
+  </div>
+</section>
+
+<section class="shell about-grid">
+  <div class="about-main">
+    <h2>Skor kemiripan</h2>
+    <p>Untuk pasangan film <em>q</em> dan <em>c</em>, skor akhir adalah rata-rata berbobot dari cosine similarity di lima bidang:</p>
+    <pre class="formula" aria-label="Rumus skor kemiripan">S(q,c) = Σ (w_f × cos_f(q,c)) / Σ w_f</pre>
+    <p>Setiap bidang punya ruang TF-IDF sendiri. Vektor di setiap bidang dinormalisasi L2 sebelum dibandingkan. Rata-rata berbobot dipakai supaya bidang dengan sedikit token, seperti genre, tidak mendominasi hanya karena jumlah tokennya lebih sedikit.</p>
+
+    <h2>Bobot dan alasannya</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Bobot bidang fitur dan alasan pemilihannya</caption>
+        <thead>
+          <tr><th scope="col">Bidang</th><th scope="col">Bobot</th><th scope="col">Alasan</th></tr>
+        </thead>
+        <tbody>
+          {% for field in model_stats.fields %}
+          <tr>
+            <th scope="row">{{ field.label }}</th>
+            <td>{{ field.weight|decimal_id }}</td>
+            <td>{{ field.description }}</td>
+          </tr>
+          {% else %}
+          <tr><th scope="row">Genre</th><td>2</td><td>Penanda paling eksplisit dan paling stabil di katalog.</td></tr>
+          <tr><th scope="row">Kata kunci</th><td>2</td><td>Tema yang lebih spesifik daripada genre.</td></tr>
+          <tr><th scope="row">Pemain</th><td>1,5</td><td>Tiga nama teratas. Aktor yang sama menghubungkan film yang berbeda.</td></tr>
+          <tr><th scope="row">Sutradara</th><td>1</td><td>Satu nama. Sinyal gaya yang lebih sempit daripada genre.</td></tr>
+          <tr><th scope="row">Sinopsis</th><td>1</td><td>Bahasa alami dari ringkasan resmi TMDb.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p>Total bobot adalah {{ model_stats.weight_total|decimal_id if model_stats.weight_total else '7,5' }}. Skor akhir selalu berada di antara 0 dan 1. Angka persentase di halaman film adalah skor tersebut dikali 100, bukan probabilitas dan bukan nilai kualitas film.</p>
+
+    <h2>Pipeline data</h2>
+    <p>Pipeline memakai TMDb ID sebagai kunci utama. Judul tidak pernah dipakai untuk menggabungkan tabel, karena judul bisa sama atau berubah. Poster juga dicocokkan lewat TMDb ID.</p>
+    <ol class="about-steps">
+      <li>Menggabungkan metadata film dengan kredit pemain dan kru dari TMDb melalui <code>id</code> dan <code>movie_id</code>.</li>
+      <li>Membuang film yang belum rilis, tidak punya genre, atau tidak punya satu pun fitur teks.</li>
+      <li>Menormalisasi teks, menyeragamkan tahun dan tanggal, serta menyimpan daftar genre, kata kunci, pemain, dan sutradara sebagai JSON di SQLite.</li>
+      <li>Menambahkan <code>poster_path</code> dari cermin metadata TMDb lewat TMDb ID, tanpa mengunduh file gambar.</li>
+      <li>Membuat lima ruang TF-IDF, menormalisasi setiap vektor, lalu menyimpan matriks per bidang dan daftar ID film.</li>
+    </ol>
+
+    <h2>Dataset</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Ringkasan dataset yang dipakai</caption>
+        <tbody>
+          <tr><th scope="row">Sumber utama</th><td>Kaggle, TMDB 5000 Movie Metadata</td></tr>
+          <tr><th scope="row">Film yang dipakai</th><td>{{ stats.kept|format_int if stats.kept else 'Tidak tersedia' }}</td></tr>
+          <tr><th scope="row">Rentang rilis</th><td>{{ stats.year_min if stats.year_min else '?' }}-{{ stats.year_max if stats.year_max else '?' }}</td></tr>
+          <tr><th scope="row">Genre</th><td>{{ stats.genres if stats.genres else 'Tidak tersedia' }}</td></tr>
+          <tr><th scope="row">Cakupan poster</th><td>{{ stats.poster_coverage|pct(1) if stats.poster_coverage else 'Tidak tersedia' }}</td></tr>
+          <tr><th scope="row">Cakupan sutradara</th><td>{{ stats.director_coverage|pct(1) if stats.director_coverage else 'Tidak tersedia' }}</td></tr>
+          <tr><th scope="row">Cakupan kata kunci</th><td>{{ stats.keyword_coverage|pct(1) if stats.keyword_coverage else 'Tidak tersedia' }}</td></tr>
+          <tr><th scope="row">Evaluasi offline</th><td>MovieLens Latest Small, dipetakan lewat TMDb ID</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Dataset berhenti di awal 2017. Film sesudahnya tidak ada di sini. Poster diambil langsung dari <code>image.tmdb.org</code>; aplikasi hanya menyimpan path, bukan file gambar.</p>
+
+    <h2>Evaluasi</h2>
+    {% if evaluation and evaluation.movielens %}
+    <p>Evaluasi offline memakai pengguna MovieLens yang filmnya bisa dipetakan ke katalog ini. Untuk setiap pengguna, 20% film dengan rating tertinggi (minimal 4 dari 5) disisihkan sebagai uji, sisanya menjadi profil. Profil diubah menjadi vektor rata-rata per bidang, lalu kandidat diperingkat dengan rumus yang sama seperti aplikasi. Film yang sudah pernah dinilai pengguna tidak masuk kandidat.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Hasil evaluasi MovieLens</caption>
+        <thead>
+          <tr><th scope="col">Metrik</th><th scope="col">ReelMatch</th><th scope="col">Baseline popularitas</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Presisi@10</th><td>{{ evaluation.movielens.precision_at_10|pct(2) }}</td><td>{{ evaluation.movielens.baseline.precision_at_10|pct(2) }}</td></tr>
+          <tr><th scope="row">Recall@10</th><td>{{ evaluation.movielens.recall_at_10|pct(2) }}</td><td>{{ evaluation.movielens.baseline.recall_at_10|pct(2) }}</td></tr>
+          <tr><th scope="row">nDCG@10</th><td>{{ evaluation.movielens.ndcg_at_10|pct(2) }}</td><td>{{ evaluation.movielens.baseline.ndcg_at_10|pct(2) }}</td></tr>
+          <tr><th scope="row">Cakupan katalog</th><td>{{ evaluation.movielens.coverage|pct(2) }}</td><td>{{ evaluation.movielens.baseline.coverage|pct(2) }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{{ evaluation.movielens.users|format_int }} pengguna, {{ evaluation.movielens.test_items|format_int }} film uji, dan {{ evaluation.movielens.catalog_movies|format_int }} film katalog yang bisa dipetakan. Baseline popularitas mengurutkan film yang belum pernah dinilai menurut jumlah suara TMDb.</p>
+
+    {% if evaluation.movielens.weights %}
+    <h3>Perbandingan bobot</h3>
+    <p>Empat konfigurasi diuji pada pengguna dan data uji yang sama. Relevansi diukur dari film yang disisihkan; koherensi genre mengukur irisan genre antara film kueri dan rekomendasinya pada sampel katalog yang sama.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Perbandingan konfigurasi bobot</caption>
+        <thead>
+          <tr><th scope="col">Konfigurasi</th><th scope="col">Presisi@10</th><th scope="col">Recall@10</th><th scope="col">nDCG@10</th><th scope="col">Koherensi genre</th><th scope="col">Cakupan</th></tr>
+        </thead>
+        <tbody>
+          {% for row in evaluation.movielens.weights %}
+          <tr>
+            <th scope="row">{{ row.name }}</th>
+            <td>{{ row.precision_at_10|pct(2) }}</td>
+            <td>{{ row.recall_at_10|pct(2) }}</td>
+            <td>{{ row.ndcg_at_10|pct(2) }}</td>
+            <td>{{ row.genre_coherence|pct(1) }}</td>
+            <td>{{ row.coverage|pct(2) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p>Bobot genre yang besar menaikkan koherensi genre, tetapi menurunkan presisi@10 dan keragaman. Bobot setara memberi presisi@10 tertinggi, dengan koherensi genre dan cakupan paling rendah. Konfigurasi aplikasi memakai genre 2 dan kata kunci 2: presisi@10 {{ evaluation.movielens.precision_at_10|pct(2) }} dan cakupan {{ evaluation.movielens.coverage|pct(2) }}, cakupan tertinggi di antara empat konfigurasi.</p>
+    {% endif %}
+
+    {% if evaluation.intrinsic %}
+    <h3>Kualitas daftar rekomendasi</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Metrik intrinsik daftar rekomendasi</caption>
+        <tbody>
+          <tr><th scope="row">Sampel film</th><td>{{ evaluation.intrinsic.sample|format_int }}</td></tr>
+          <tr><th scope="row">Irisan genre (Jaccard)</th><td>{{ evaluation.intrinsic.genre_coherence|pct(1) }}</td></tr>
+          <tr><th scope="row">Irisan kata kunci (Jaccard)</th><td>{{ evaluation.intrinsic.keyword_coherence|pct(1) }}</td></tr>
+          <tr><th scope="row">Keragaman daftar</th><td>{{ evaluation.intrinsic.diversity|pct(1) }}</td></tr>
+          <tr><th scope="row">Cakupan katalog</th><td>{{ evaluation.intrinsic.coverage|pct(1) }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Koherensi mengukur irisan genre atau kata kunci antara film kueri dan sepuluh rekomendasinya. Keragaman adalah satu dikurangi rata-rata cosine antar rekomendasi. Cakupan adalah bagian katalog yang muncul setidaknya sekali di seluruh daftar sampel.</p>
+    {% endif %}
+    {% else %}
+    <p>Evaluasi belum dijalankan pada salinan ini. Jalankan <code>pipelines/evaluate.py</code> untuk menghasilkan <code>artifacts/evaluation.json</code>.</p>
+    {% endif %}
+
+    <h2>Keterbatasan</h2>
+    <ul class="about-limits">
+      <li>Katalog hanya memuat film sampai 2017, jadi judul sesudahnya tidak bisa dicari atau direkomendasikan.</li>
+      <li>Sinopsis berasal dari TMDb dan umumnya berbahasa Inggris. ReelMatch tidak menerjemahkan sinopsis.</li>
+      <li>Content-based filtering tidak membaca selera pengguna. Dua orang dengan judul awal yang sama akan mendapat daftar yang sama.</li>
+      <li>Rekomendasi hanya menampilkan film dengan minimal {{ 25 }} suara TMDb. Film yang sangat jarang dinilai tetap ada di katalog, tetapi tidak muncul sebagai rekomendasi.</li>
+      <li>Pencarian memakai awalan kata dan pencocokan sebagian. Salah eja yang jauh tidak otomatis dikoreksi.</li>
+      <li>Evaluasi MovieLens hanya mencakup film yang bisa dipetakan lewat TMDb ID, jadi tidak mewakili seluruh katalog.</li>
+    </ul>
+
+    <h2>API</h2>
+    <p>Endpoint JSON tersedia dan bisa dibuka langsung:</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">Endpoint API</caption>
+        <thead><tr><th scope="col">Endpoint</th><th scope="col">Kegunaan</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/cari?q=before&amp;limit=8</code></td><td>Pencarian film</td></tr>
+          <tr><td><code>/api/saran?q=before</code></td><td>Saran judul</td></tr>
+          <tr><td><code>/api/film/76</code></td><td>Metadata satu film</td></tr>
+          <tr><td><code>/api/rekomendasi/76?limit=8</code></td><td>Rekomendasi dan alasannya</td></tr>
+          <tr><td><code>/api/statistik</code></td><td>Statistik dataset, model, dan evaluasi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Contoh keluaran</h2>
+    {% if model_stats.examples %}
+    <div class="example-list">
+      {% for title, items in model_stats.examples.items() %}
+      <div class="example">
+        <p class="example__query">{{ title }}</p>
+        <ol>
+          {% for item in items[:3] %}
+          <li><a href="{{ url_for('main.movie_detail', tmdb_id=item.tmdb_id) }}">{{ item.title }}</a>{% if item.year %} ({{ item.year }}){% endif %} <span class="example__score">{{ item.score|pct(1) }}</span></li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>Contoh keluaran belum tersedia karena model belum dilatih pada salinan ini.</p>
+    {% endif %}
+  </div>
+
+  <aside class="about-aside" aria-label="Ringkasan teknis">
+    <div class="aside-block">
+      <h2 class="aside-block__title">Model</h2>
+      <dl class="aside-facts">
+        <div><dt>Film</dt><dd>{{ model_stats.movie_count|format_int if model_stats.movie_count else 'Tidak tersedia' }}</dd></div>
+        <div><dt>Bidang</dt><dd>5 ruang TF-IDF</dd></div>
+        <div><dt>Kemiripan</dt><dd>Cosine similarity</dd></div>
+        <div><dt>Skor</dt><dd>Rata-rata berbobot</dd></div>
+        <div><dt>Suara minimum</dt><dd>{{ 25 }} suara TMDb</dd></div>
+        {% if model_stats.train_seconds %}
+        <div><dt>Waktu latih</dt><dd>{{ model_stats.train_seconds|decimal_id(3) }} detik</dd></div>
+        {% endif %}
+      </dl>
+    </div>
+    <div class="aside-block">
+      <h2 class="aside-block__title">Lisensi dan atribusi</h2>
+      <p>Data film berasal dari TMDb melalui Kaggle. {{ site.tmdb_attribution }}</p>
+      <p>MovieLens dipakai hanya untuk evaluasi offline, dari GroupLens Research, University of Minnesota.</p>
+      <p>Fraunces dan Karla memakai SIL Open Font License 1.1. Salinan lisensi ada di folder <code>docs/</code>.</p>
+    </div>
+    <div class="aside-block">
+      <h2 class="aside-block__title">Berkas teknis</h2>
+      <p>Pipeline, model, dan catatan evaluasi ada di folder proyek. Urutan bacanya: <code>README.md</code>, <code>docs/dataset.md</code>, <code>docs/model.md</code>, <code>docs/api.md</code>.</p>
+    </div>
+  </aside>
+</section>
+{% endblock %}

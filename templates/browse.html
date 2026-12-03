@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import movie_grid, pagination with context %}
+
+{% block content %}
+<section class="page-head page-head--browse">
+  <div class="shell">
+    <h1>Semua film di katalog.</h1>
+    <p class="page-head__lead">Saring lewat genre dan dekade, lalu urutkan sesuai selera.</p>
+
+    <form class="filter-bar" action="{{ url_for('main.browse') }}" method="get">
+      <div class="field">
+        <label for="jelajah-genre">Genre</label>
+        <select id="jelajah-genre" name="genre">
+          <option value="">Semua genre</option>
+          {% for item in filters.genres %}
+          <option value="{{ item.name }}"{% if genre == item.name %} selected{% endif %}>{{ item.name }} ({{ item.total }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="jelajah-dekade">Dekade</label>
+        <select id="jelajah-dekade" name="dekade">
+          <option value="">Semua dekade</option>
+          {% for item in filters.decades %}
+          <option value="{{ item.value }}"{% if decade == item.value %} selected{% endif %}>{{ item.value }}an ({{ item.total }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="jelajah-urut">Urutkan</label>
+        <select id="jelajah-urut" name="urut">
+          <option value="rating"{% if sort == 'rating' %} selected{% endif %}>Nilai tertinggi</option>
+          <option value="baru"{% if sort == 'baru' %} selected{% endif %}>Terbaru</option>
+          <option value="lama"{% if sort == 'lama' %} selected{% endif %}>Terlama</option>
+          <option value="judul"{% if sort == 'judul' %} selected{% endif %}>Judul A-Z</option>
+        </select>
+      </div>
+      <div class="filter-bar__actions">
+        <button class="button" type="submit">Tampilkan</button>
+        {% if genre or decade %}
+        <a class="text-link" href="{{ url_for('main.browse') }}">Hapus filter</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="shell section section--catalog">
+  <h2 class="visually-hidden">Hasil katalog</h2>
+  <div class="results-head">
+    <p class="results-count">{{ results.total|format_int }} film{% if genre %} dalam genre {{ genre }}{% endif %}{% if decade %} dari dekade {{ decade }}an{% endif %}</p>
+    {% if results.total %}
+    <p class="results-page">Halaman {{ results.page }} dari {{ results.pages }}</p>
+    {% endif %}
+  </div>
+
+  {{ movie_grid(
+      results['items'],
+      empty_title='Tidak ada film dengan filter ini',
+      empty_text='Coba genre atau dekade lain.',
+      empty_link=url_for('main.browse'),
+      empty_link_label='Hapus semua filter'
+  ) }}
+
+  {{ pagination(page_numbers, results.page, results.pages, 'Halaman katalog') }}
+</section>
+{% endblock %}

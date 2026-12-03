@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import poster, movie_card with context %}
+
+{% block content %}
+<section class="hero">
+  <div class="shell hero__grid">
+    <div class="hero__copy">
+      <h1 class="hero__title">Satu judul cukup.</h1>
+      <p class="hero__lead">Sebut satu film yang Anda kenal. ReelMatch mencari film lain yang mirip, lalu menunjukkan alasan di balik setiap pilihan.</p>
+
+      <form class="search-form search-form--hero" action="{{ url_for('main.search') }}" method="get" role="search">
+        <label for="hero-q">Judul film</label>
+        <div class="search-form__row">
+          <input id="hero-q" name="q" type="search" placeholder="Before Sunrise" autocomplete="off" spellcheck="false">
+          <button class="button" type="submit">Cari film</button>
+        </div>
+      </form>
+
+      <div class="hero__examples">
+        <span class="hero__examples-label">Coba:</span>
+        <a href="{{ url_for('main.search', q='Before Sunrise') }}">Before Sunrise</a>
+        <a href="{{ url_for('main.search', q='Spirited Away') }}">Spirited Away</a>
+        <a href="{{ url_for('main.search', q='The Godfather') }}">The Godfather</a>
+      </div>
+    </div>
+
+    <div class="hero__feature">
+      {% if featured %}
+      <a class="hero__poster" href="{{ url_for('main.movie_detail', tmdb_id=featured.tmdb_id) }}">
+        {{ poster(featured, size='w500', sizes='(max-width: 860px) 70vw, 420px', eager=true) }}
+      </a>
+      <div class="hero__caption">
+        <h2><a href="{{ url_for('main.movie_detail', tmdb_id=featured.tmdb_id) }}">{{ featured.title }}</a></h2>
+        <p class="meta-line">
+          {% if featured.year %}{{ featured.year }}{% endif %}
+          {% if featured.runtime %}<span aria-hidden="true"> · </span>{{ featured.runtime|runtime_text }}{% endif %}
+          {% if featured.director %}<span aria-hidden="true"> · </span>{{ featured.director }}{% endif %}
+        </p>
+        {% if featured.overview %}
+        <p class="hero__excerpt">{{ featured.overview|truncate(150, false, '…') }}</p>
+        {% endif %}
+        <p><a class="text-link" href="{{ url_for('main.movie_detail', tmdb_id=featured.tmdb_id) }}">Lihat film dan rekomendasinya</a></p>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p class="empty-state__title">Katalog belum terbaca</p>
+        <p>Database film belum tersedia. Jalankan pipeline data terlebih dahulu.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if stats.kept %}
+  <div class="shell hero__stats" aria-label="Statistik dataset">
+    <div><span class="stat__value">{{ stats.kept|format_int }}</span><span class="stat__label">film</span></div>
+    <div><span class="stat__value">{{ stats.year_min }}-{{ stats.year_max }}</span><span class="stat__label">rentang rilis</span></div>
+    <div><span class="stat__value">{{ stats.poster_coverage|pct(1) }}</span><span class="stat__label">punya poster</span></div>
+    <p class="hero__source">Angka dari dataset TMDb yang dipakai model.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="method-band">
+  <div class="shell method-band__grid">
+    <h2 class="method-band__title">Cara skor dihitung.</h2>
+    <div>
+      <p class="method-band__lead">Lima bidang dibandingkan dengan bobot tetap: genre, kata kunci, pemain, sutradara, dan sinopsis. Angka kemiripan bukan penilaian kualitas film.</p>
+      <p class="method-band__link"><a class="text-link text-link--light" href="{{ url_for('main.about') }}">Baca metode lengkap</a></p>
+    </div>
+  </div>
+</section>
+
+{% if rails %}
+<section class="section">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Teratas di tiap genre.</h2>
+      <p>Enam film dengan nilai tertinggi di masing-masing genre.</p>
+    </div>
+
+    {% for rail in rails %}
+    <div class="rail">
+      <div class="rail__head">
+        <h3>{{ rail.genre }}</h3>
+        <a class="text-link" href="{{ url_for('main.browse', genre=rail.genre) }}">Lihat semua {{ rail.genre }}</a>
+      </div>
+      <ul class="rail__grid" role="list">
+        {% for movie in rail.movies %}
+        <li>{{ movie_card(movie) }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="shell genre-index">
+    <div class="section-head">
+      <h2>Telusuri katalog per genre.</h2>
+      <p>Jumlah film di setiap genre. Satu film bisa masuk lebih dari satu genre.</p>
+    </div>
+    <ul class="genre-list" role="list">
+      {% for genre in genres %}
+      <li>
+        <a href="{{ url_for('main.browse', genre=genre.name) }}">
+          <span>{{ genre.name }}</span>
+          <span class="genre-list__count">{{ genre.total|format_int }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="section-foot"><a class="text-link" href="{{ url_for('main.browse') }}">Lihat semua film</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% macro poster(movie, size='w342', sizes='(max-width: 640px) 44vw, 220px', eager=false) %}
+<figure class="poster"{% if not movie.poster_path %} role="img" aria-label="Poster {{ movie.title }} tidak tersedia"{% endif %}>
+  <span class="poster__fallback" aria-hidden="true">
+    <span class="poster__initials">{{ movie.title|initials }}</span>
+    <span class="poster__mark">ReelMatch</span>
+  </span>
+  {% if movie.poster_path %}
+  <img
+    class="poster__image"
+    data-poster
+    src="{{ movie.poster_path|poster_url(size) }}"
+    srcset="{{ movie.poster_path|poster_srcset }}"
+    sizes="{{ sizes }}"
+    width="342"
+    height="513"
+    alt="Poster {{ movie.title }}{% if movie.year %} ({{ movie.year }}){% endif %}"
+    {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+    decoding="async">
+  {% endif %}
+</figure>
+{% endmacro %}
+
+{% macro movie_card(movie, eager=false) %}
+<article class="movie-card">
+  <a class="movie-card__link" href="{{ url_for('main.movie_detail', tmdb_id=movie.tmdb_id) }}">
+    {{ poster(movie, eager=eager) }}
+    <div class="movie-card__body">
+      <h3 class="movie-card__title">{{ movie.title }}</h3>
+      <p class="movie-card__meta">
+        {% if movie.year %}{{ movie.year }}{% else %}Tahun tidak tercatat{% endif %}
+        {% if movie.director %}<span aria-hidden="true"> · </span>{{ movie.director }}{% endif %}
+      </p>
+      {% if movie.genres %}
+      <p class="movie-card__genres">{{ movie.genres[:2]|join(', ') }}</p>
+      {% endif %}
+    </div>
+  </a>
+</article>
+{% endmacro %}
+
+{% macro movie_grid(movies, empty_title='Belum ada film untuk ditampilkan', empty_text='Coba ubah filter atau kembali ke katalog.', empty_link=None, empty_link_label=None) %}
+{% if movies %}
+<ul class="movie-grid" role="list">
+  {% for movie in movies %}
+  <li>{{ movie_card(movie) }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state">
+  <p class="empty-state__title">{{ empty_title }}</p>
+  <p>{{ empty_text }}</p>
+  {% if empty_link and empty_link_label %}
+  <p><a class="text-link" href="{{ empty_link }}">{{ empty_link_label }}</a></p>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro search_fields(q='', genre='', decade='', sort='relevan', include_sort=true, include_query=true, id_prefix='cari') %}
+{% if include_query %}
+<div class="field">
+  <label for="{{ id_prefix }}-q">Judul, sutradara, atau pemain</label>
+  <input id="{{ id_prefix }}-q" name="q" type="search" value="{{ q }}" placeholder="Before Sunrise" autocomplete="off" spellcheck="false">
+</div>
+{% endif %}
+<div class="field">
+  <label for="{{ id_prefix }}-genre">Genre</label>
+  <select id="{{ id_prefix }}-genre" name="genre">
+    <option value="">Semua genre</option>
+    {% for item in filters.genres %}
+    <option value="{{ item.name }}"{% if genre == item.name %} selected{% endif %}>{{ item.name }} ({{ item.total }})</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="field">
+  <label for="{{ id_prefix }}-dekade">Dekade</label>
+  <select id="{{ id_prefix }}-dekade" name="dekade">
+    <option value="">Semua dekade</option>
+    {% for item in filters.decades %}
+    <option value="{{ item.value }}"{% if decade == item.value %} selected{% endif %}>{{ item.value }}an ({{ item.total }})</option>
+    {% endfor %}
+  </select>
+</div>
+{% if include_sort %}
+<div class="field">
+  <label for="{{ id_prefix }}-urut">Urutkan</label>
+  <select id="{{ id_prefix }}-urut" name="urut">
+    <option value="relevan"{% if sort == 'relevan' %} selected{% endif %}>Relevansi</option>
+    <option value="rating"{% if sort == 'rating' %} selected{% endif %}>Nilai tertinggi</option>
+    <option value="baru"{% if sort == 'baru' %} selected{% endif %}>Terbaru</option>
+    <option value="lama"{% if sort == 'lama' %} selected{% endif %}>Terlama</option>
+    <option value="judul"{% if sort == 'judul' %} selected{% endif %}>Judul A-Z</option>
+  </select>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro pagination(page_numbers, page, pages, label='Halaman hasil') %}
+{% if pages > 1 %}
+<nav class="pagination" aria-label="{{ label }}">
+  {% if page > 1 %}
+  <a class="pagination__step" href="{{ query_url(halaman=page - 1) }}" rel="prev">Sebelumnya</a>
+  {% else %}
+  <span class="pagination__step is-disabled">Sebelumnya</span>
+  {% endif %}
+  <ol class="pagination__pages" role="list">
+    {% for number in page_numbers %}
+    <li>
+      {% if number %}
+      <a href="{{ query_url(halaman=number) }}"{% if number == page %} aria-current="page"{% endif %}>{{ number }}</a>
+      {% else %}
+      <span class="pagination__gap" aria-hidden="true">…</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if page < pages %}
+  <a class="pagination__step" href="{{ query_url(halaman=page + 1) }}" rel="next">Berikutnya</a>
+  {% else %}
+  <span class="pagination__step is-disabled">Berikutnya</span>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
