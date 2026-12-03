@@ -1,6 +1,6 @@
 # ReelMatch
 
-Sistem rekomendasi film dengan content-based filtering untuk UAS AI Kelompok 6. Dari satu judul, ReelMatch menampilkan film lain yang mirip menurut genre, kata kunci, pemain, sutradara, dan sinopsis.
+Sistem rekomendasi film dengan content-based filtering. Dari satu judul, ReelMatch menampilkan film lain yang mirip menurut genre, kata kunci, pemain, sutradara, dan sinopsis.
 
 Katalog berisi 4.767 film (1916 sampai 2017) dengan cakupan poster 99,5%. Setiap rekomendasi disertai alasan yang bisa dibaca dan persentase kontribusi tiap bidang fitur.
 
@@ -93,15 +93,13 @@ Konfigurasi opsional dibaca dari `.env` atau environment. Salin `.env.example` b
 | `REELMATCH_TMDB_IMAGE_BASE` | `https://image.tmdb.org/t/p` | Basis URL gambar |
 | `FLASK_DEBUG` | `0` | Mode debug Flask |
 
-Tidak ada API key yang dibutuhkan saat runtime. Poster disajikan langsung dari CDN TMDb memakai path yang sudah tersimpan.
-
 ## Pengujian
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Test mencakup feature engineering, skor dan penjelasan rekomendasi, pencarian dan filter SQLite, route serta API, validasi poster, dan evaluasi. Hasil terakhir: 89 passed.
+Test mencakup feature engineering, skor dan penjelasan rekomendasi, pencarian dan filter SQLite, route serta API, validasi poster, dan evaluasi.
 
 ## Hasil evaluasi
 
@@ -132,7 +130,7 @@ Perbandingan konfigurasi bobot dan alasan pemilihannya ada di [docs/model.md](do
 
 ![Beranda di ponsel](artifacts/screenshots/home-mobile-viewport.png)
 
-Tangkapan layar ukuran penuh, termasuk halaman cara kerja, 404, dan versi mobile lain, ada di `artifacts/screenshots/`. Berkas `audit.json` mencatat status HTTP, jumlah gambar rusak, gambar tanpa alt, dan error konsol untuk setiap halaman.
+Tangkapan layar ukuran penuh, termasuk halaman cara kerja, 404, dan versi mobile lain, ada di `artifacts/screenshots/`.
 
 ## Dokumentasi
 
