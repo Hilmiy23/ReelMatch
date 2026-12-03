@@ -1,0 +1,91 @@
+{
+  "model_version": 2,
+  "fields": [
+    {
+      "name": "genres",
+      "label": "Genre",
+      "kind": "categorical",
+      "weight": 2.0,
+      "description": "Penanda paling eksplisit dan paling stabil di katalog."
+    },
+    {
+      "name": "keywords",
+      "label": "Kata kunci",
+      "kind": "categorical",
+      "weight": 2.0,
+      "description": "Tema yang lebih spesifik daripada genre, misalnya time travel atau heist."
+    },
+    {
+      "name": "cast",
+      "label": "Pemain",
+      "kind": "categorical",
+      "weight": 1.5,
+      "description": "Tiga nama teratas. Aktor yang sama menghubungkan film yang berbeda."
+    },
+    {
+      "name": "director",
+      "label": "Sutradara",
+      "kind": "categorical",
+      "weight": 1.0,
+      "description": "Satu nama. Sinyal gaya yang lebih sempit daripada genre."
+    },
+    {
+      "name": "overview",
+      "label": "Sinopsis",
+      "kind": "text",
+      "weight": 1.0,
+      "description": "Bahasa alami dari ringkasan resmi TMDb."
+    }
+  ],
+  "weights": {
+    "genres": 2.0,
+    "keywords": 2.0,
+    "cast": 1.5,
+    "director": 1.0,
+    "overview": 1.0
+  },
+  "weight_total": 7.5,
+  "scoring": "weighted average of per-field cosine similarities",
+  "blocks": {
+    "genres": {
+      "shape": [
+        4767,
+        20
+      ],
+      "nnz": 12144,
+      "vocab_size": 20
+    },
+    "keywords": {
+      "shape": [
+        4767,
+        9800
+      ],
+      "nnz": 36152,
+      "vocab_size": 9800
+    },
+    "cast": {
+      "shape": [
+        4767,
+        5649
+      ],
+      "nnz": 14197,
+      "vocab_size": 5649
+    },
+    "director": {
+      "shape": [
+        4767,
+        2400
+      ],
+      "nnz": 4767,
+      "vocab_size": 2400
+    },
+    "overview": {
+      "shape": [
+        4767,
+        17359
+      ],
+      "nnz": 134964,
+      "vocab_size": 17359
+    }
+  }
+}

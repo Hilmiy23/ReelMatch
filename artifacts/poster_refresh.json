@@ -1,0 +1,158 @@
+{
+  "retrieved_at": "2026-12-02T07:25:24+00:00",
+  "source": {
+    "dataset": "ada-datadruids/full_tmdb_movies_dataset",
+    "url": "https://huggingface.co/datasets/ada-datadruids/full_tmdb_movies_dataset",
+    "license": "ODC-By (metadata mirror); images served by TMDb",
+    "files": [
+      {
+        "name": "0000.parquet",
+        "bytes": 294405290,
+        "sha256": "60f86dafaa210fa434322f92f115f2a7c4ec4bb544258889ae1420110b9b3660"
+      },
+      {
+        "name": "0001.parquet",
+        "bytes": 30160547,
+        "sha256": "6de327f9d911188ec1995bd065a6d561efd5b7468014673323604849d277e499"
+      }
+    ],
+    "rows_scanned": 1142342
+  },
+  "catalog_movies": 4803,
+  "posters_matched": 4771,
+  "overrides_applied": 0,
+  "poster_coverage": 0.9933,
+  "validation": {
+    "checked": 30,
+    "ok": 30,
+    "failed": 0,
+    "sample": [
+      {
+        "tmdb_id": 5178,
+        "status": 200
+      },
+      {
+        "tmdb_id": 489,
+        "status": 200
+      },
+      {
+        "tmdb_id": 13508,
+        "status": 200
+      },
+      {
+        "tmdb_id": 11618,
+        "status": 200
+      },
+      {
+        "tmdb_id": 10913,
+        "status": 200
+      },
+      {
+        "tmdb_id": 8831,
+        "status": 200
+      },
+      {
+        "tmdb_id": 4233,
+        "status": 200
+      },
+      {
+        "tmdb_id": 259694,
+        "status": 200
+      },
+      {
+        "tmdb_id": 2293,
+        "status": 200
+      },
+      {
+        "tmdb_id": 49018,
+        "status": 200
+      },
+      {
+        "tmdb_id": 603,
+        "status": 200
+      },
+      {
+        "tmdb_id": 582,
+        "status": 200
+      },
+      {
+        "tmdb_id": 2830,
+        "status": 200
+      },
+      {
+        "tmdb_id": 10756,
+        "status": 200
+      },
+      {
+        "tmdb_id": 11212,
+        "status": 200
+      },
+      {
+        "tmdb_id": 150540,
+        "status": 200
+      },
+      {
+        "tmdb_id": 524,
+        "status": 200
+      },
+      {
+        "tmdb_id": 300327,
+        "status": 200
+      },
+      {
+        "tmdb_id": 10223,
+        "status": 200
+      },
+      {
+        "tmdb_id": 258509,
+        "status": 200
+      },
+      {
+        "tmdb_id": 47933,
+        "status": 200
+      },
+      {
+        "tmdb_id": 10786,
+        "status": 200
+      },
+      {
+        "tmdb_id": 65754,
+        "status": 200
+      },
+      {
+        "tmdb_id": 13768,
+        "status": 200
+      },
+      {
+        "tmdb_id": 118,
+        "status": 200
+      },
+      {
+        "tmdb_id": 9430,
+        "status": 200
+      },
+      {
+        "tmdb_id": 49047,
+        "status": 200
+      },
+      {
+        "tmdb_id": 22597,
+        "status": 200
+      },
+      {
+        "tmdb_id": 13700,
+        "status": 200
+      },
+      {
+        "tmdb_id": 9350,
+        "status": 200
+      }
+    ]
+  },
+  "output": {
+    "path": "data\\raw\\poster_paths.csv",
+    "rows": 4771,
+    "sha256": "e2fdfc4c2ec6f58ab5cb031702810c5d6b010c93bb6f49b39f139bebaf2e0f44"
+  },
+  "runtime_seconds": 62.68
+}

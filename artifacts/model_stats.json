@@ -1,0 +1,383 @@
+{
+  "trained_at": "2026-12-02T07:25:37+00:00",
+  "movie_count": 4767,
+  "weights": {
+    "genres": 2.0,
+    "keywords": 2.0,
+    "cast": 1.5,
+    "director": 1.0,
+    "overview": 1.0
+  },
+  "weight_total": 7.5,
+  "scoring": "weighted average of per-field cosine similarities",
+  "fields": [
+    {
+      "name": "genres",
+      "label": "Genre",
+      "weight": 2.0,
+      "description": "Penanda paling eksplisit dan paling stabil di katalog."
+    },
+    {
+      "name": "keywords",
+      "label": "Kata kunci",
+      "weight": 2.0,
+      "description": "Tema yang lebih spesifik daripada genre, misalnya time travel atau heist."
+    },
+    {
+      "name": "cast",
+      "label": "Pemain",
+      "weight": 1.5,
+      "description": "Tiga nama teratas. Aktor yang sama menghubungkan film yang berbeda."
+    },
+    {
+      "name": "director",
+      "label": "Sutradara",
+      "weight": 1.0,
+      "description": "Satu nama. Sinyal gaya yang lebih sempit daripada genre."
+    },
+    {
+      "name": "overview",
+      "label": "Sinopsis",
+      "weight": 1.0,
+      "description": "Bahasa alami dari ringkasan resmi TMDb."
+    }
+  ],
+  "blocks": {
+    "genres": {
+      "shape": [
+        4767,
+        20
+      ],
+      "nnz": 12144,
+      "vocab_size": 20
+    },
+    "keywords": {
+      "shape": [
+        4767,
+        9800
+      ],
+      "nnz": 36152,
+      "vocab_size": 9800
+    },
+    "cast": {
+      "shape": [
+        4767,
+        5649
+      ],
+      "nnz": 14197,
+      "vocab_size": 5649
+    },
+    "director": {
+      "shape": [
+        4767,
+        2400
+      ],
+      "nnz": 4767,
+      "vocab_size": 2400
+    },
+    "overview": {
+      "shape": [
+        4767,
+        17359
+      ],
+      "nnz": 134964,
+      "vocab_size": 17359
+    }
+  },
+  "train_seconds": 0.774,
+  "model_dir": "data\\processed\\model",
+  "model_hash": "14a56a5df247f3e7ceef6625a4299c41b2befeb74d4bafc322b891899dce405a",
+  "clean_csv_sha256": "d24544cb099ba0c74e19f4ae92464f65ea0b0c3249332c84d8f5dbc4fdfdeb09",
+  "artifact_bytes": {
+    "block_cast.npz": 65540,
+    "block_director.npz": 17443,
+    "block_genres.npz": 31260,
+    "block_keywords.npz": 190631,
+    "block_overview.npz": 711858,
+    "feature_space.json": 1938,
+    "movie_ids.json": 46449,
+    "vectorizers.joblib": 389039
+  },
+  "top_terms": {
+    "genres": [
+      "tv_movie",
+      "foreign",
+      "western",
+      "documentary",
+      "war",
+      "music",
+      "history",
+      "animation",
+      "mystery",
+      "fantasy"
+    ],
+    "keywords": [
+      "1920s",
+      "超级妈妈",
+      "绝地奶霸",
+      "abduction",
+      "abolitionist",
+      "absorbing_power",
+      "abusive_father",
+      "abusive_marriage",
+      "accepting_death",
+      "yorkshire"
+    ],
+    "cast": [
+      "abbey_lincoln",
+      "abhinay_vaddi",
+      "abigail_hargrove",
+      "abigail_spencer",
+      "ace_marrero",
+      "adam_baldwin",
+      "adam_bousdoukos",
+      "adam_brooks",
+      "adam_butcher",
+      "zach_cregger"
+    ],
+    "director": [
+      "agnieszka_wojtowicz_vosloo",
+      "agustin_diaz_yanes",
+      "aki_kaurismaki",
+      "akiva_goldsman",
+      "al_silliman_jr",
+      "alain_resnais",
+      "alan_alda",
+      "alan_cohn",
+      "alan_metter",
+      "alan_poul"
+    ],
+    "overview": [
+      "00 agent",
+      "zorro",
+      "zoologists",
+      "zookeeper",
+      "000 000",
+      "000 foot",
+      "zoo need",
+      "1200",
+      "12th century",
+      "13 years"
+    ]
+  },
+  "examples": {
+    "Before Sunrise": [
+      {
+        "tmdb_id": 80,
+        "title": "Before Sunset",
+        "year": 2004,
+        "score": 0.6612,
+        "reasons": [
+          "Genre sama: Drama, Romance",
+          "Sutradara sama: Richard Linklater",
+          "Kata kunci sama: dialogue, talking, soulmates"
+        ]
+      },
+      {
+        "tmdb_id": 132344,
+        "title": "Before Midnight",
+        "year": 2013,
+        "score": 0.5282,
+        "reasons": [
+          "Genre sama: Drama, Romance",
+          "Sutradara sama: Richard Linklater",
+          "Pemain sama: Ethan Hawke, Julie Delpy"
+        ]
+      },
+      {
+        "tmdb_id": 12404,
+        "title": "Me and Orson Welles",
+        "year": 2009,
+        "score": 0.3585,
+        "reasons": [
+          "Genre sama: Drama, Romance",
+          "Sutradara sama: Richard Linklater"
+        ]
+      },
+      {
+        "tmdb_id": 15624,
+        "title": "Conversations with Other Women",
+        "year": 2006,
+        "score": 0.3343,
+        "reasons": [
+          "Genre sama: Drama, Romance",
+          "Kata kunci sama: dialogue, talking"
+        ]
+      },
+      {
+        "tmdb_id": 85350,
+        "title": "Boyhood",
+        "year": 2014,
+        "score": 0.3323,
+        "reasons": [
+          "Genre sama: Drama",
+          "Sutradara sama: Richard Linklater",
+          "Pemain sama: Ethan Hawke"
+        ]
+      }
+    ],
+    "The Godfather": [
+      {
+        "tmdb_id": 240,
+        "title": "The Godfather: Part II",
+        "year": 1974,
+        "score": 0.5414,
+        "reasons": [
+          "Genre sama: Drama, Crime",
+          "Sutradara sama: Francis Ford Coppola",
+          "Pemain sama: Al Pacino"
+        ]
+      },
+      {
+        "tmdb_id": 242,
+        "title": "The Godfather: Part III",
+        "year": 1990,
+        "score": 0.464,
+        "reasons": [
+          "Genre sama: Drama, Crime",
+          "Sutradara sama: Francis Ford Coppola",
+          "Pemain sama: Al Pacino"
+        ]
+      },
+      {
+        "tmdb_id": 227,
+        "title": "The Outsiders",
+        "year": 1983,
+        "score": 0.4,
+        "reasons": [
+          "Genre sama: Drama, Crime",
+          "Sutradara sama: Francis Ford Coppola"
+        ]
+      },
+      {
+        "tmdb_id": 11975,
+        "title": "The Rainmaker",
+        "year": 1997,
+        "score": 0.3721,
+        "reasons": [
+          "Genre sama: Drama, Crime",
+          "Sutradara sama: Francis Ford Coppola",
+          "Kata kunci sama: lawyer"
+        ]
+      },
+      {
+        "tmdb_id": 654,
+        "title": "On the Waterfront",
+        "year": 1954,
+        "score": 0.3296,
+        "reasons": [
+          "Genre sama: Drama, Crime",
+          "Pemain sama: Marlon Brando"
+        ]
+      }
+    ],
+    "Spirited Away": [
+      {
+        "tmdb_id": 128,
+        "title": "Princess Mononoke",
+        "year": 1997,
+        "score": 0.4118,
+        "reasons": [
+          "Genre sama: Fantasy, Adventure, Animation",
+          "Sutradara sama: Hayao Miyazaki",
+          "Kata kunci sama: village and town, anime"
+        ]
+      },
+      {
+        "tmdb_id": 4935,
+        "title": "Howl's Moving Castle",
+        "year": 2004,
+        "score": 0.404,
+        "reasons": [
+          "Genre sama: Fantasy, Adventure, Animation",
+          "Sutradara sama: Hayao Miyazaki",
+          "Kata kunci sama: witch, anime"
+        ]
+      },
+      {
+        "tmdb_id": 12429,
+        "title": "Ponyo",
+        "year": 2008,
+        "score": 0.3707,
+        "reasons": [
+          "Genre sama: Animation, Family",
+          "Sutradara sama: Hayao Miyazaki",
+          "Kata kunci sama: anime"
+        ]
+      },
+      {
+        "tmdb_id": 202575,
+        "title": "Thunder and the House of Magic",
+        "year": 2013,
+        "score": 0.3051,
+        "reasons": [
+          "Genre sama: Fantasy, Adventure, Animation",
+          "Kata kunci sama: magic"
+        ]
+      },
+      {
+        "tmdb_id": 9992,
+        "title": "Arthur and the Invisibles",
+        "year": 2006,
+        "score": 0.2799,
+        "reasons": [
+          "Genre sama: Fantasy, Adventure, Animation"
+        ]
+      }
+    ],
+    "Mad Max: Fury Road": [
+      {
+        "tmdb_id": 8810,
+        "title": "Mad Max 2: The Road Warrior",
+        "year": 1981,
+        "score": 0.4484,
+        "reasons": [
+          "Genre sama: Action, Adventure, Science Fiction",
+          "Sutradara sama: George Miller",
+          "Kata kunci sama: chase, post-apocalyptic, dystopia"
+        ]
+      },
+      {
+        "tmdb_id": 9659,
+        "title": "Mad Max",
+        "year": 1979,
+        "score": 0.4251,
+        "reasons": [
+          "Genre sama: Action, Adventure, Science Fiction",
+          "Sutradara sama: George Miller",
+          "Kata kunci sama: post-apocalyptic, dystopia"
+        ]
+      },
+      {
+        "tmdb_id": 87101,
+        "title": "Terminator Genisys",
+        "year": 2015,
+        "score": 0.2981,
+        "reasons": [
+          "Genre sama: Action, Adventure, Science Fiction",
+          "Kata kunci sama: future, dystopia"
+        ]
+      },
+      {
+        "tmdb_id": 82700,
+        "title": "After Earth",
+        "year": 2013,
+        "score": 0.2975,
+        "reasons": [
+          "Genre sama: Action, Adventure, Science Fiction",
+          "Kata kunci sama: dystopia"
+        ]
+      },
+      {
+        "tmdb_id": 9381,
+        "title": "Babylon A.D.",
+        "year": 2008,
+        "score": 0.2962,
+        "reasons": [
+          "Genre sama: Action, Adventure, Science Fiction",
+          "Kata kunci sama: future, dystopia"
+        ]
+      }
+    ]
+  }
+}

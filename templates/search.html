@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import poster, movie_card, movie_grid, search_fields, pagination with context %}
+
+{% block content %}
+<section class="page-head">
+  <div class="shell">
+    <h1>{% if query %}Hasil untuk “{{ query }}”{% else %}Cari film{% endif %}</h1>
+    <p class="page-head__lead">Ketik judul, judul asli, nama sutradara, atau nama pemain.</p>
+
+    <form class="search-form search-form--page" action="{{ url_for('main.search') }}" method="get" role="search">
+      <div class="search-form__row">
+        <div class="field field--grow">
+          <label for="cari-q">Judul, sutradara, atau pemain</label>
+          <input id="cari-q" name="q" type="search" value="{{ query }}" placeholder="Before Sunrise" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="button search-form__submit" type="submit">Cari film</button>
+      </div>
+      <div class="search-form__filters">
+        {{ search_fields(q=query, genre=genre or '', decade=decade or '', sort=sort, include_sort=true, include_query=false, id_prefix='filter') }}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="shell section section--results">
+  {% if not query %}
+  <div class="empty-state empty-state--start">
+    <p class="empty-state__title">Masukkan satu judul.</p>
+    <p>Anda akan mendapat film yang mirip. Jika ada beberapa film berjudul sama, tahun rilis dan sutradara membedakannya.</p>
+    <p><a class="text-link" href="{{ url_for('main.browse') }}">Telusuri seluruh katalog</a></p>
+  </div>
+
+  {% if popular %}
+  <div class="subsection">
+    <div class="section-head section-head--small">
+      <h2>Film dengan nilai tertinggi</h2>
+    </div>
+    {{ movie_grid(popular) }}
+  </div>
+  {% endif %}
+
+  {% else %}
+
+  {% if results.exact_total > 1 %}
+  <div class="notice" role="status">
+    <p class="notice__title">Ada {{ results.exact_total }} film dengan judul yang sama.</p>
+    <p>Pilih lewat tahun rilis atau sutradara.</p>
+  </div>
+  {% endif %}
+
+  {% if results.exact %}
+  <div class="subsection">
+    <div class="section-head section-head--small">
+      <h2>{% if results.exact_total == 1 %}Satu film cocok persis{% else %}{{ results.exact_total }} film cocok persis{% endif %}</h2>
+    </div>
+    <ul class="exact-list" role="list">
+      {% for movie in results.exact %}
+      <li>
+        <a class="exact-list__link" href="{{ url_for('main.movie_detail', tmdb_id=movie.tmdb_id) }}">
+          {{ poster(movie, size='w185', sizes='88px') }}
+          <span class="exact-list__body">
+            <span class="exact-list__title">{{ movie.title }}</span>
+            <span class="meta-line">
+              {% if movie.year %}{{ movie.year }}{% endif %}
+              {% if movie.director %}<span aria-hidden="true"> · </span>{{ movie.director }}{% endif %}
+              {% if movie.genres %}<span aria-hidden="true"> · </span>{{ movie.genres[:2]|join(', ') }}{% endif %}
+            </span>
+            <span class="exact-list__action">Lihat rekomendasi</span>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="results-head">
+    <p class="results-count">
+      {% if results.total %}
+      {{ results.total|format_int }} hasil{% if results.exact_total %} termasuk {{ results.exact_total }} cocok persis{% endif %}
+      {% else %}
+      Tidak ada hasil
+      {% endif %}
+    </p>
+    {% if results.fallback %}
+    <p class="note">Tidak ada judul yang persis sama. Hasil di bawah cocok sebagian.</p>
+    {% endif %}
+  </div>
+
+  {% if results['items'] %}
+  {{ movie_grid(results['items']) }}
+  {% elif not results.exact %}
+  <div class="empty-state">
+    <p class="empty-state__title">Tidak ada film yang cocok</p>
+    <p>Coba ejaan lain atau judul aslinya. Filter genre dan dekade juga bisa dihapus. Judul mengikuti ejaan TMDb.</p>
+    <p><a class="text-link" href="{{ url_for('main.browse') }}">Telusuri katalog tanpa kata kunci</a></p>
+  </div>
+  {% endif %}
+
+  {{ pagination(page_numbers, results.page, results.pages, 'Halaman hasil pencarian') }}
+
+  {% if not results.total and popular %}
+  <div class="subsection">
+    <div class="section-head section-head--small">
+      <h2>Film dengan nilai tertinggi</h2>
+    </div>
+    {{ movie_grid(popular) }}
+  </div>
+  {% endif %}
+
+  {% endif %}
+</section>
+{% endblock %}

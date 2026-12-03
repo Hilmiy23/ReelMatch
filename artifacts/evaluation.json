@@ -1,0 +1,133 @@
+{
+  "generated_at": "2026-11-23T15:22:44+00:00",
+  "runtime_seconds": 6.27,
+  "seed": 42,
+  "config": {
+    "top_k": 10,
+    "min_vote_count": 25,
+    "min_score": 0.05,
+    "intrinsic_sample": 200
+  },
+  "intrinsic": {
+    "sample": 200,
+    "queries_with_results": 200,
+    "empty_lists": 0,
+    "average_list_length": 10.0,
+    "genre_coherence": 0.841,
+    "keyword_coherence": 0.0684,
+    "diversity": 0.7396,
+    "coverage": 0.3669,
+    "catalog_pool": 4042,
+    "distinct_recommended": 1483,
+    "metric_notes": {
+      "genre_coherence": "Rata-rata Jaccard genre antara film kueri dan setiap rekomendasi.",
+      "keyword_coherence": "Rata-rata Jaccard kata kunci antara film kueri dan setiap rekomendasi.",
+      "diversity": "Satu dikurangi rata-rata cosine berbobot antar rekomendasi dalam satu daftar.",
+      "coverage": "Bagian katalog (minimal 25 suara) yang muncul di sedikitnya satu daftar sampel."
+    }
+  },
+  "movielens": {
+    "users": 607,
+    "test_items": 6948,
+    "catalog_movies": 4042,
+    "mapped_movies": 3537,
+    "mapped_ratings": 70193,
+    "split": "80% liked films for the profile, 20% held out for testing",
+    "precision_at_10": 0.0512,
+    "recall_at_10": 0.0565,
+    "hit_rate_at_10": 0.3394,
+    "ndcg_at_10": 0.0761,
+    "coverage": 0.3194,
+    "baseline": {
+      "precision_at_10": 0.0379,
+      "recall_at_10": 0.03,
+      "hit_rate_at_10": 0.196,
+      "ndcg_at_10": 0.048,
+      "coverage": 0.0134,
+      "catalog_pool": 4042,
+      "distinct_recommended": 54
+    },
+    "weights": [
+      {
+        "name": "Bobot aplikasi",
+        "weights": {
+          "genres": 2.0,
+          "keywords": 2.0,
+          "cast": 1.5,
+          "director": 1.0,
+          "overview": 1.0
+        },
+        "precision_at_10": 0.0512,
+        "recall_at_10": 0.0565,
+        "hit_rate_at_10": 0.3394,
+        "ndcg_at_10": 0.0761,
+        "coverage": 0.3194,
+        "catalog_pool": 4042,
+        "distinct_recommended": 1291,
+        "genre_coherence": 0.841,
+        "keyword_coherence": 0.0684,
+        "diversity": 0.7396
+      },
+      {
+        "name": "Genre dominan",
+        "weights": {
+          "genres": 6.0,
+          "keywords": 1.0,
+          "cast": 0.5,
+          "director": 0.5,
+          "overview": 0.5
+        },
+        "precision_at_10": 0.0176,
+        "recall_at_10": 0.0242,
+        "hit_rate_at_10": 0.1516,
+        "ndcg_at_10": 0.0276,
+        "coverage": 0.3189,
+        "catalog_pool": 4042,
+        "distinct_recommended": 1289,
+        "genre_coherence": 0.9341,
+        "keyword_coherence": 0.0408,
+        "diversity": 0.3088
+      },
+      {
+        "name": "Tanpa pemain",
+        "weights": {
+          "genres": 2.0,
+          "keywords": 2.0,
+          "cast": 0.0,
+          "director": 1.5,
+          "overview": 1.0
+        },
+        "precision_at_10": 0.0384,
+        "recall_at_10": 0.0411,
+        "hit_rate_at_10": 0.2718,
+        "ndcg_at_10": 0.056,
+        "coverage": 0.3095,
+        "catalog_pool": 4042,
+        "distinct_recommended": 1251,
+        "genre_coherence": 0.8233,
+        "keyword_coherence": 0.0694,
+        "diversity": 0.7042
+      },
+      {
+        "name": "Bobot setara",
+        "weights": {
+          "genres": 1.0,
+          "keywords": 1.0,
+          "cast": 1.0,
+          "director": 1.0,
+          "overview": 1.0
+        },
+        "precision_at_10": 0.0613,
+        "recall_at_10": 0.0643,
+        "hit_rate_at_10": 0.3888,
+        "ndcg_at_10": 0.0871,
+        "coverage": 0.2855,
+        "catalog_pool": 4042,
+        "distinct_recommended": 1154,
+        "genre_coherence": 0.7545,
+        "keyword_coherence": 0.0603,
+        "diversity": 0.8079
+      }
+    ]
+  }
+}

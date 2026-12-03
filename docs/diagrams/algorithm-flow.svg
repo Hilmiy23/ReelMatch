@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 980" role="img" aria-labelledby="algoTitle algoDesc" width="1200" height="980">
+  <title id="algoTitle">Alur algoritma ReelMatch</title>
+  <desc id="algoDesc">Alur dari judul atau TMDb ID, pencarian, penanganan judul ambigu, lookup baris model, skor cosine lima bidang, penggabungan berbobot, penyaringan, sampai top-N dengan penjelasan.</desc>
+
+  <defs>
+    <marker id="flowArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#665C4E"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="980" fill="#F2EBDD"/>
+  <text x="60" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="32" fill="#191713">Alur algoritma rekomendasi</text>
+  <text x="60" y="76" font-family="'Segoe UI', Arial, sans-serif" font-size="14" fill="#665C4E">Dari satu judul sampai daftar top-N yang bisa dijelaskan</text>
+
+  <g font-family="'Segoe UI', Arial, sans-serif">
+    <rect x="60" y="110" width="620" height="64" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="142" r="16" fill="#A33B26"/>
+    <text x="88" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">1</text>
+    <text x="120" y="136" font-size="15" font-weight="700" fill="#191713">Masukan</text>
+    <text x="120" y="157" font-size="12.5" fill="#665C4E">Judul film atau TMDb ID dari halaman, pencarian, atau API.</text>
+
+    <rect x="60" y="200" width="620" height="84" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="232" r="16" fill="#A33B26"/>
+    <text x="88" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">2</text>
+    <text x="120" y="226" font-size="15" font-weight="700" fill="#191713">Pencarian SQLite</text>
+    <text x="120" y="247" font-size="12.5" fill="#665C4E">Cocokkan judul atau judul asli secara persis terlebih dahulu.</text>
+    <text x="120" y="266" font-size="12.5" fill="#665C4E">Bila kosong, pakai FTS5 dengan awalan kata, lalu fallback LIKE.</text>
+
+    <rect x="60" y="310" width="620" height="84" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="342" r="16" fill="#A33B26"/>
+    <text x="88" y="347" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">3</text>
+    <text x="120" y="336" font-size="15" font-weight="700" fill="#191713">Cek ambiguitas</text>
+    <text x="120" y="357" font-size="12.5" fill="#665C4E">Lebih dari satu judul persis: tampilkan semuanya dengan tahun dan sutradara.</text>
+    <text x="120" y="376" font-size="12.5" fill="#665C4E">Tidak ada hasil: halaman 404, bukan rekomendasi film yang salah.</text>
+
+    <rect x="60" y="420" width="620" height="64" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="452" r="16" fill="#A33B26"/>
+    <text x="88" y="457" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">4</text>
+    <text x="120" y="446" font-size="15" font-weight="700" fill="#191713">Lookup baris model</text>
+    <text x="120" y="467" font-size="12.5" fill="#665C4E">movie_ids.json memetakan TMDb ID ke indeks baris. Tanpa baris, daftar kosong.</text>
+
+    <rect x="60" y="510" width="620" height="84" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="542" r="16" fill="#A33B26"/>
+    <text x="88" y="547" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">5</text>
+    <text x="120" y="536" font-size="15" font-weight="700" fill="#191713">Skor lima bidang</text>
+    <text x="120" y="557" font-size="12.5" fill="#665C4E">Untuk setiap bidang, hitung q_f · seluruh matriks_f. Vektor sudah L2,</text>
+    <text x="120" y="576" font-size="12.5" fill="#665C4E">jadi hasilnya cosine similarity. Lima bidang dihitung terpisah.</text>
+
+    <rect x="60" y="620" width="620" height="84" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="652" r="16" fill="#A33B26"/>
+    <text x="88" y="657" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">6</text>
+    <text x="120" y="646" font-size="15" font-weight="700" fill="#191713">Gabung berbobot</text>
+    <text x="120" y="667" font-size="12.5" fill="#665C4E">S = Σ (w_f × cos_f) / 7,5. Skor tetap di antara 0 dan 1.</text>
+    <text x="120" y="686" font-size="12.5" fill="#665C4E">Kontribusi tiap bidang dapat dilaporkan sebagai bagian dari skor.</text>
+
+    <rect x="60" y="730" width="620" height="84" rx="4" fill="#F7F2E8" stroke="#8F7F65"/>
+    <circle cx="88" cy="762" r="16" fill="#A33B26"/>
+    <text x="88" y="767" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">7</text>
+    <text x="120" y="756" font-size="15" font-weight="700" fill="#191713">Saring dan urutkan</text>
+    <text x="120" y="777" font-size="12.5" fill="#665C4E">Buang film kueri sendiri, skor di bawah 0,05, dan suara TMDb di bawah 25.</text>
+    <text x="120" y="796" font-size="12.5" fill="#665C4E">Urutkan menurun. vote_count hanya memecah seri yang benar-benar sama.</text>
+
+    <rect x="60" y="840" width="620" height="64" rx="4" fill="#191713" stroke="#191713"/>
+    <circle cx="88" cy="872" r="16" fill="#A33B26"/>
+    <text x="88" y="877" text-anchor="middle" font-size="13" font-weight="700" fill="#F2EBDD">8</text>
+    <text x="120" y="866" font-size="15" font-weight="700" fill="#F2EBDD">Top-N dan penjelasan</text>
+    <text x="120" y="887" font-size="12.5" fill="#D8CBB4">Alasan dari irisan genre, kata kunci, pemain, sutradara, dan sinopsis.</text>
+  </g>
+
+  <g stroke="#665C4E" stroke-width="1.5" marker-end="url(#flowArrow)">
+    <line x1="370" y1="174" x2="370" y2="192"/>
+    <line x1="370" y1="284" x2="370" y2="302"/>
+    <line x1="370" y1="394" x2="370" y2="412"/>
+    <line x1="370" y1="484" x2="370" y2="502"/>
+    <line x1="370" y1="594" x2="370" y2="612"/>
+    <line x1="370" y1="704" x2="370" y2="722"/>
+    <line x1="370" y1="814" x2="370" y2="832"/>
+  </g>
+
+  <rect x="740" y="110" width="400" height="300" rx="4" fill="#F7F2E8" stroke="#D8CBB4"/>
+  <text x="760" y="140" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4" fill="#A33B26">LIMA BIDANG</text>
+  <text x="760" y="164" font-family="'Segoe UI', Arial, sans-serif" font-size="14" fill="#191713">Total bobot 7,5. Setiap bidang punya ruang TF-IDF sendiri.</text>
+
+  <g font-family="'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#191713">
+    <text x="760" y="202">Genre</text>
+    <rect x="900" y="192" width="180" height="10" fill="#E7DCC7"/>
+    <rect x="900" y="192" width="180" height="10" fill="#A33B26"/>
+    <text x="1120" y="202" text-anchor="end" fill="#665C4E">2,0</text>
+
+    <text x="760" y="238">Kata kunci</text>
+    <rect x="900" y="228" width="180" height="10" fill="#E7DCC7"/>
+    <rect x="900" y="228" width="180" height="10" fill="#A33B26"/>
+    <text x="1120" y="238" text-anchor="end" fill="#665C4E">2,0</text>
+
+    <text x="760" y="274">Pemain</text>
+    <rect x="900" y="264" width="180" height="10" fill="#E7DCC7"/>
+    <rect x="900" y="264" width="135" height="10" fill="#B85A3F"/>
+    <text x="1120" y="274" text-anchor="end" fill="#665C4E">1,5</text>
+
+    <text x="760" y="310">Sutradara</text>
+    <rect x="900" y="300" width="180" height="10" fill="#E7DCC7"/>
+    <rect x="900" y="300" width="90" height="10" fill="#8F7F65"/>
+    <text x="1120" y="310" text-anchor="end" fill="#665C4E">1,0</text>
+
+    <text x="760" y="346">Sinopsis</text>
+    <rect x="900" y="336" width="180" height="10" fill="#E7DCC7"/>
+    <rect x="900" y="336" width="90" height="10" fill="#8F7F65"/>
+    <text x="1120" y="346" text-anchor="end" fill="#665C4E">1,0</text>
+  </g>
+  <text x="760" y="384" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#665C4E">Genre dan kata kunci membawa sinyal tema. Sinopsis</text>
+  <text x="760" y="400" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#665C4E">diberi bobot lebih kecil karena bahasanya paling berisik.</text>
+
+  <rect x="740" y="440" width="400" height="190" rx="4" fill="#F7F2E8" stroke="#D8CBB4"/>
+  <text x="760" y="470" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4" fill="#A33B26">ATURAN KANDIDAT</text>
+  <g font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="#191713">
+    <text x="760" y="500">min_score</text><text x="1120" y="500" text-anchor="end" fill="#665C4E">0,05</text>
+    <text x="760" y="528">min_vote_count</text><text x="1120" y="528" text-anchor="end" fill="#665C4E">25 suara TMDb</text>
+    <text x="760" y="556">Kandidat yang lolos</text><text x="1120" y="556" text-anchor="end" fill="#665C4E">4.042 film</text>
+    <text x="760" y="584">Film kueri</text><text x="1120" y="584" text-anchor="end" fill="#665C4E">selalu dibuang</text>
+    <text x="760" y="612">Seri skor</text><text x="1120" y="612" text-anchor="end" fill="#665C4E">dipecah vote_count</text>
+  </g>
+
+  <rect x="740" y="660" width="400" height="244" rx="4" fill="#F7F2E8" stroke="#D8CBB4"/>
+  <text x="760" y="690" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.4" fill="#A33B26">CONTOH KELUARAN</text>
+  <text x="760" y="716" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="#665C4E">Kueri</text>
+  <text x="760" y="736" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="700" fill="#191713">Before Sunrise (1995)</text>
+
+  <rect x="760" y="752" width="360" height="126" rx="3" fill="#F2EBDD" stroke="#8F7F65"/>
+  <text x="778" y="776" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#191713">Before Sunset (2004)</text>
+  <text x="1102" y="776" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#A33B26">66,1%</text>
+  <text x="778" y="800" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#665C4E">Genre sama: Drama, Romance</text>
+  <text x="778" y="820" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#665C4E">Sutradara sama: Richard Linklater</text>
+  <text x="778" y="840" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#665C4E">Kata kunci sama: dialogue, talking, soulmates</text>
+  <text x="778" y="862" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#665C4E">Kontribusi: genre 26,7%, sutradara 13,3%, kata kunci 11,8%</text>
+
+  <text x="60" y="950" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#665C4E">Gambar 2. Satu permintaan rekomendasi, dari pencarian sampai penjelasan.</text>
+</svg>
+
